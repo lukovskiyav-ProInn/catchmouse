@@ -4,6 +4,7 @@ const PORT = process.env.PORT || 3000;
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.json');
 const LIMIT = 20;
 const MIN_TICK = { A: 260, B: 230 }; // самый быстрый тик игры, мс: быстрее ловить мышей нельзя
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
 
 let db = { players: {}, groups: {} };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch {}
@@ -40,6 +41,25 @@ function board(ids, mode, me) {
 const groupsOf = p => Object.values(db.groups).filter(g => g.members.includes(p.id)).map(g => ({ code: g.code, name: g.name, members: g.members.length }));
 const modeOf = u => (u.searchParams.get('mode') === 'B' ? 'B' : 'A');
 
+function verifyInitData(initData) {
+  try {
+    const params = new URLSearchParams(initData);
+    const hash = params.get('hash');
+    if (!hash) return null;
+    params.delete('hash');
+    const dataCheckString = [...params.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}=${v}`)
+      .join('\n');
+    const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+    const calc = crypto.createHmac('sha256', secret).update(dataCheckString).digest('hex');
+    if (calc !== hash) return null;
+    const user = JSON.parse(params.get('user'));
+    return user;
+  } catch (e) {
+    return null;
+  }
+}
 const routes = [];
 const route = (method, re, auth, fn) => routes.push({ method, re, auth, fn });
 
@@ -49,6 +69,21 @@ route('POST', /^\/api\/players$/, false, async (req, res) => {
   const p = { id: rnd(6), token: rnd(24), name, best: { A: 0, B: 0 }, at: { A: 0, B: 0 }, games: 0 };
   db.players[p.id] = p; byToken.set(p.token, p); save();
   send(res, 201, { id: p.id, name: p.name, token: p.token });
+});
+route('POST', /^\/api\/telegram-auth$/, false, async (req, res) => {
+  const { initData } = await readBody(req);
+  const user = verifyInitData(initData);
+  if (!user) return fail(res, 401, 'Неверная подпись Telegram');
+  const tgId = String(user.id);
+  let p = Object.values(db.players).find(p => p.tgId === tgId);
+  if (!p) {
+    const name = cleanName([user.first_name, user.last_name].filter(Boolean).join(' ')) || user.username || 'Игрок';
+    p = { id: rnd(6), tgId, token: rnd(24), name, best: { A: 0, B: 0 }, at: { A: 0, B: 0 }, games: 0 };
+    db.players[p.id] = p;
+    byToken.set(p.token, p);
+    save();
+  }
+  send(res, 200, { id: p.id, name: p.name, token: p.token, best: p.best });
 });
 route('GET', /^\/api\/me$/, true, (req, res, m, u, me) =>
   send(res, 200, { id: me.id, name: me.name, best: me.best, games: me.games, groups: groupsOf(me) }));
