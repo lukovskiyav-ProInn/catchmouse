@@ -188,16 +188,23 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
         <div class="small-wrap"><span>Игра Б</span><button class="small" id="gameB" aria-label="Начать игру Б"></button></div>
         <div class="small-wrap"><span>Звук</span><button class="small" id="snd" aria-pressed="true" aria-label="Звук"></button></div>
       </div>
-      <div class="status" id="status" aria-live="polite">Демо. Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.</div>
+      <div class="status" id="status" aria-live="polite">Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.</div>
     </div>
   </div>
 
-  <section class="help">
-    <div><h2>Как играть</h2><p>Мыши сбегают по четырём полкам. Подставьте корзинку под ту полку, с которой мышь вот-вот спрыгнет. Три упущенные мыши, и игра окончена.</p></div>
-    <div class="touch-only"><h2>Управление</h2><p>Жмите красные кнопки или прямо на экран: левая или правая половина выбирает сторону, верх или низ выбирает полку. Повернув телефон боком, вы увидите игру целиком.</p></div>
-    <div class="kbd-only"><h2>Управление</h2><p><kbd>←</kbd> <kbd>→</kbd> выбирают сторону, <kbd>↑</kbd> <kbd>↓</kbd> выбирают полку. Или <kbd>Q</kbd> <kbd>A</kbd> <kbd>P</kbd> <kbd>L</kbd>, как четыре красные кнопки.</p></div>
-    <div><h2>Режимы</h2><p>«Игра А» начинается спокойно, «Игра Б» сразу быстрее и с большим числом мышей. На 200 и 500 очках промахи сгорают.</p></div>
-  </section>
+<button id="helpBtn" class="help-btn">Как играть</button>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="helpClose" aria-label="Закрыть">×</button>
+    <div class="help">
+      <div><h2>Как играть</h2><p>Мыши сбегают по четырём полкам. Подставьте корзинку под ту полку, с которой мышь вот-вот спрыгнет. Три упущенные мыши, и игра окончена.</p></div>
+      <div class="touch-only"><h2>Управление</h2><p>Жмите красные кнопки или прямо на экран: левая или правая половина выбирает сторону, верх или низ выбирает полку. Повернув телефон боком, вы увидите игру целиком.</p></div>
+      <div class="kbd-only"><h2>Управление</h2><p><kbd>←</kbd> <kbd>→</kbd> выбирают сторону, <kbd>↑</kbd> <kbd>↓</kbd> выбирают полку. Или <kbd>Q</kbd> <kbd>A</kbd> <kbd>P</kbd> <kbd>L</kbd>, как четыре красные кнопки.</p></div>
+      <div><h2>Режимы</h2><p>«Игра А» начинается спокойно, «Игра Б» сразу быстрее и с большим числом мышей. На 200 и 500 очках промахи сгорают.</p></div>
+    </div>
+  </div>
+</div>
 <style>
 .board{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;display:grid;gap:12px}
 .board h2{font-family:var(--f-display);font-weight:400;font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin:0}
@@ -211,6 +218,40 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
 .board li{display:grid;grid-template-columns:36px 1fr auto;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
 .board li.me{background:rgba(255,210,119,.18)}
 .board .dim{color:var(--text-dim);font-size:13px}
+.help-btn {
+  align-self: flex-start;
+  font: 500 14px var(--f-body);
+  color: var(--text);
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.help-btn:hover { background: rgba(255,255,255,.14); }
+.modal {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.6);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-box {
+  position: relative;
+  background: var(--desk);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  max-width: 640px; width: 100%;
+  max-height: 80vh; overflow-y: auto;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 0; cursor: pointer;
+  background: rgba(255,255,255,.1); color: var(--text);
+  font: 400 20px/1 var(--f-body);
+}
+.modal-close:hover { background: rgba(255,255,255,.2); }
 </style>
 <section class="board" id="board">
   <h2>Рейтинг</h2>
@@ -223,6 +264,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
   <div class="row" id="grp" hidden>
   <input id="gName" placeholder="Название группы" maxlength="16"><button id="gMake">Создать группу</button>
   <input id="gCode" placeholder="Код друга" maxlength="6"><button id="gJoin" class="alt">Вступить</button>
+  <button id="gInvite" class="alt">Пригласить друзей</button>
   </div>
   <div class="dim" id="grpHint">Создайте группу и отправьте код друзьям; чтобы вступить — введите код в поле ниже.</div>
   <div class="dim" id="msg"></div>
@@ -293,6 +335,14 @@ if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; 
   $('scope').onchange = e => { scope = e.target.value; refresh(); };
   $('gMake').onclick = async () => { try { const g = await api('/groups', 'POST', { name: $('gName').value }); scope = g.code; await init(); msg(`Группа создана. Код для друзей: ${g.code}`); } catch (e) { msg(e.message); } };
   $('gJoin').onclick = async () => { try { const g = await api(`/groups/${$('gCode').value.trim()}/join`, 'POST'); scope = g.code; await init(); } catch (e) { msg(e.message); } };
+  $('gInvite').onclick = () => {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) { msg('Приглашение доступно только в Telegram'); return; }
+    if (scope === 'all') { msg('Сначала выберите или создайте группу'); return; }
+    const url = `https://t.me/Catchmousebot?startapp=${scope}`;
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Играем в Кот-ловца! Присоединяйся:')}`);
+  };
+
   window.KotApi = {
     onStart(m) { gameId = null; if (me) api('/games', 'POST', { mode: m }).then(r => { gameId = r.gameId; }).catch(() => {}); },
     onFinish(m, score) {
@@ -300,6 +350,15 @@ if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; 
       api(`/games/${g}/finish`, 'POST', { score }).then(r => { setMode(m); msg(r.newBest ? `Новый рекорд: ${score}!` : `Счёт ${score} записан`); }).catch(e => msg(e.message));
     },
   };
+
+  const hb = document.getElementById('helpBtn');
+  const hm = document.getElementById('helpModal');
+  if (hb && hm) {
+    hb.onclick = () => { hm.hidden = false; };
+    document.getElementById('helpClose').onclick = () => { hm.hidden = true; };
+    hm.addEventListener('click', e => { if (e.target === hm) hm.hidden = true; });
+  }
+
   init();
 })();
 </script>
@@ -620,7 +679,7 @@ if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; 
 
   function updateStatus() {
     const m = S.mode === 'B' ? 'Б' : 'А';
-    if (S.phase === 'demo') statusEl.innerHTML = 'Демо. Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.';
+    if (S.phase === 'demo') statusEl.innerHTML = 'Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.';
     else if (S.phase === 'play') statusEl.innerHTML = `Игра ${m}. Поймано: <b>${S.score}</b>. Промахов: <b>${S.misses} из 3</b>.`;
     else statusEl.innerHTML = `Игра окончена. Счёт <b>${S.score}</b>, рекорд в игре ${m}: <b>${best[S.mode] || 0}</b>. Нажмите «Игра А» или «Игра Б».`;
   }
