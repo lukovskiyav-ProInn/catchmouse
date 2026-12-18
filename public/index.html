@@ -221,8 +221,8 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     <select id="scope" aria-label="Таблица"></select>
   </div>
   <div class="row" id="grp" hidden>
-    <input id="gName" placeholder="Название группы" maxlength="16"><button id="gMake">Создать группу</button>
-    <input id="gCode" placeholder="Код друга" maxlength="6"><button id="gJoin" class="alt">Вступить</button>
+  <input id="gName" placeholder="Название группы" maxlength="16"><button id="gMake">Создать группу</button>
+  <input id="gCode" placeholder="Код друга" maxlength="6"><button id="gJoin" class="alt">Вступить</button>
   </div>
   <div class="dim" id="grpHint">Создайте группу и отправьте код друзьям; чтобы вступить — введите код в поле ниже.</div>
   <div class="dim" id="msg"></div>
@@ -244,6 +244,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
   }
   function renderWho() {
     const w = $('who'); w.textContent = '';
+    $('grp').hidden = !me;
     $('grpHint').hidden = !me;
     if (me) { w.textContent = 'Вы играете как '; const b = document.createElement('b'); b.textContent = me.name; w.append(b); return; }
     const i = document.createElement('input'); i.placeholder = 'Ваше имя'; i.maxLength = 16;
