@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;600&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 /* Layout: one handheld LCD game centred on a dark desk; pads flank the screen on wide screens, drop below it on phones. */
 :root {
@@ -274,7 +275,15 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     } catch (e) { msg(e.message); }
   }
   async function init() {
-    if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; } }
+  // Если открыто в Telegram — авторизуемся автоматически
+const tg = window.Telegram?.WebApp;
+if (tg && tg.initData) {
+  try {
+    const r = await api('/telegram-auth', 'POST', { initData: tg.initData });
+    store.set('kot-token', r.token);
+  } catch (e) { console.error('telegram-auth', e); }
+}
+if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; } }
     renderWho(); renderScope(me ? me.groups : []); refresh();
   }
   const setMode = m => { mode = m; $('mA').setAttribute('aria-pressed', m === 'A'); $('mB').setAttribute('aria-pressed', m === 'B'); refresh(); };
