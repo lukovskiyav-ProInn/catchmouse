@@ -192,7 +192,10 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     </div>
   </div>
 
-<button id="helpBtn" class="help-btn">Как играть</button>
+<div style="display:flex;gap:10px">
+  <button id="helpBtn" class="help-btn">Как играть</button>
+  <button id="langBtn" class="help-btn">EN</button>
+</div>
 
 <div class="modal" id="helpModal" hidden>
   <div class="modal-box">
@@ -358,7 +361,143 @@ if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; 
     document.getElementById('helpClose').onclick = () => { hm.hidden = true; };
     hm.addEventListener('click', e => { if (e.target === hm) hm.hidden = true; });
   }
+    const langBtn = document.getElementById('langBtn');
+  if (langBtn) {
+    langBtn.onclick = () => {
+      lang = lang === 'ru' ? 'en' : 'ru';
+      localStorage.setItem('kot-lang', lang);
+      applyLang();
+    };
+  }
+  // ---------- i18n ----------
+  const I18N = {
+    ru: {
+      helpBtn: 'Как играть',
+      helpTitle: 'Как играть',
+      helpHow: 'Мыши сбегают по четырём полкам. Подставьте корзинку под ту полку, с которой мышь вот-вот спрыгнет. Три упущенные мыши, и игра окончена.',
+      helpCtrlTitle: 'Управление',
+      helpCtrlTouch: 'Жмите красные кнопки или прямо на экран: левая или правая половина выбирает сторону, верх или низ выбирает полку. Повернув телефон боком, вы увидите игру целиком.',
+      helpCtrlKbd: '← → выбирают сторону, ↑ ↓ выбирают полку. Или Q A P L, как четыре красные кнопки.',
+      helpModesTitle: 'Режимы',
+      helpModes: '«Игра А» начинается спокойно, «Игра Б» сразу быстрее и с большим числом мышей. На 200 и 500 очках промахи сгорают.',
+      boardTitle: 'Рейтинг',
+      playAs: 'Вы играете как ',
+      namePlaceholder: 'Ваше имя',
+      enterBoard: 'Войти в рейтинг',
+      gameA: 'Игра А',
+      gameB: 'Игра Б',
+      allPlayers: 'Все игроки',
+      grpHint: 'Создайте группу и отправьте код друзьям; чтобы вступить — введите код в поле ниже.',
+      gNamePlaceholder: 'Название группы',
+      gMake: 'Создать группу',
+      gCodePlaceholder: 'Код друга',
+      gJoin: 'Вступить',
+      gInvite: 'Пригласить друзей',
+      startHint: 'Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.',
+      playStatus: (m, score, misses) => `Игра ${m}. Поймано: <b>${score}</b>. Промахов: <b>${misses} из 3</b>.`,
+      overStatus: (score, m, best) => `Игра окончена. Счёт <b>${score}</b>, рекорд в игре ${m}: <b>${best}</b>. Нажмите «Игра А» или «Игра Б».`,
+      groupCreated: code => `Группа создана. Код для друзей: ${code}`,
+      groupCode: code => `Код для друзей: ${code}`,
+      noOne: 'Пока никого. Сыграйте первым!',
+      newRecord: score => `Новый рекорд: ${score}!`,
+      scoreSaved: score => `Счёт ${score} записан`,
+      inviteOnlyTg: 'Приглашение доступно только в Telegram',
+      inviteNeedGroup: 'Сначала выберите или создайте группу',
+      inviteText: 'Играем в Кот-ловца! Присоединяйся:',
+    },
+    en: {
+      helpBtn: 'How to play',
+      helpTitle: 'How to play',
+      helpHow: 'Mice run down four shelves. Put the basket under the shelf the mouse is about to jump from. Three missed mice and the game is over.',
+      helpCtrlTitle: 'Controls',
+      helpCtrlTouch: 'Tap the red buttons or the screen directly: left or right half picks the side, top or bottom picks the shelf. Rotate the phone to see the whole game.',
+      helpCtrlKbd: '← → pick the side, ↑ ↓ pick the shelf. Or Q A P L, like the four red buttons.',
+      helpModesTitle: 'Modes',
+      helpModes: 'Game A starts calm, Game B is faster with more mice. At 200 and 500 points misses are cleared.',
+      boardTitle: 'Leaderboard',
+      playAs: 'You are playing as ',
+      namePlaceholder: 'Your name',
+      enterBoard: 'Join leaderboard',
+      gameA: 'Game A',
+      gameB: 'Game B',
+      allPlayers: 'All players',
+      grpHint: 'Create a group and send the code to friends; to join — enter the code below.',
+      gNamePlaceholder: 'Group name',
+      gMake: 'Create group',
+      gCodePlaceholder: 'Friend code',
+      gJoin: 'Join',
+      gInvite: 'Invite friends',
+      startHint: 'Press <b>Game A</b>, the red button or the screen to start.',
+      playStatus: (m, score, misses) => `Game ${m}. Caught: <b>${score}</b>. Misses: <b>${misses} of 3</b>.`,
+      overStatus: (score, m, best) => `Game over. Score <b>${score}</b>, best in game ${m}: <b>${best}</b>. Press Game A or Game B.`,
+      groupCreated: code => `Group created. Friend code: ${code}`,
+      groupCode: code => `Friend code: ${code}`,
+      noOne: 'Nobody yet. Play first!',
+      newRecord: score => `New record: ${score}!`,
+      scoreSaved: score => `Score ${score} saved`,
+      inviteOnlyTg: 'Invite is available in Telegram only',
+      inviteNeedGroup: 'Select or create a group first',
+      inviteText: 'Playing Catcher! Join:',
+    },
+  };
 
+  let lang = localStorage.getItem('kot-lang') || 'ru';
+  const t = key => (I18N[lang] && I18N[lang][key] !== undefined ? I18N[lang][key] : key);
+    function applyLang() {
+    // Кнопки и заголовки
+    const langBtn = document.getElementById('langBtn');
+    if (langBtn) langBtn.textContent = lang === 'ru' ? 'EN' : 'RU';
+
+    const helpBtn = document.getElementById('helpBtn');
+    if (helpBtn) helpBtn.textContent = t('helpBtn');
+
+    const boardTitle = document.querySelector('.board h2');
+    if (boardTitle) boardTitle.textContent = t('boardTitle');
+
+    const gName = document.getElementById('gName');
+    if (gName) gName.placeholder = t('gNamePlaceholder');
+    const gMake = document.getElementById('gMake');
+    if (gMake) gMake.textContent = t('gMake');
+    const gCode = document.getElementById('gCode');
+    if (gCode) gCode.placeholder = t('gCodePlaceholder');
+    const gJoin = document.getElementById('gJoin');
+    if (gJoin) gJoin.textContent = t('gJoin');
+    const gInvite = document.getElementById('gInvite');
+    if (gInvite) gInvite.textContent = t('gInvite');
+    const grpHint = document.getElementById('grpHint');
+    if (grpHint) grpHint.textContent = t('grpHint');
+
+    const mA = document.getElementById('mA');
+    if (mA) mA.textContent = t('gameA');
+    const mB = document.getElementById('mB');
+    if (mB) mB.textContent = t('gameB');
+
+    // Первый пункт выпадающего списка
+    const scope = document.getElementById('scope');
+    if (scope && scope.options[0]) scope.options[0].textContent = t('allPlayers');
+
+    // Тексты внутри модального окна «Как играть»
+    const helpBox = document.querySelector('#helpModal .help');
+    if (helpBox) {
+      const h2 = helpBox.querySelectorAll('h2');
+      const p = helpBox.querySelectorAll('p');
+      if (h2[0]) h2[0].textContent = t('helpTitle');
+      if (h2[1]) h2[1].textContent = t('helpCtrlTitle');
+      if (h2[2]) h2[2].textContent = t('helpCtrlTitle');
+      if (h2[3]) h2[3].textContent = t('helpModesTitle');
+      if (p[0]) p[0].textContent = t('helpHow');
+      if (p[1]) p[1].textContent = t('helpCtrlTouch');
+      if (p[2]) p[2].textContent = t('helpCtrlKbd');
+      if (p[3]) p[3].textContent = t('helpModes');
+    }
+
+    // Тексты в блоке статуса игры
+      if (typeof updateStatus === 'function') updateStatus();
+
+    // Если игрок не авторизован — перерисовать форму входа с новым placeholder/кнопкой
+    renderWho();
+  }
+  applyLang();
   init();
 })();
 </script>
@@ -678,11 +817,27 @@ if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; 
   }
 
   function updateStatus() {
-    const m = S.mode === 'B' ? 'Б' : 'А';
-    if (S.phase === 'demo') statusEl.innerHTML = 'Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.';
-    else if (S.phase === 'play') statusEl.innerHTML = `Игра ${m}. Поймано: <b>${S.score}</b>. Промахов: <b>${S.misses} из 3</b>.`;
-    else statusEl.innerHTML = `Игра окончена. Счёт <b>${S.score}</b>, рекорд в игре ${m}: <b>${best[S.mode] || 0}</b>. Нажмите «Игра А» или «Игра Б».`;
-  }
+      const lang = localStorage.getItem('kot-lang') || 'ru';
+  const t = key => {
+    const dict = {
+      ru: {
+        startHint: 'Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.',
+        playStatus: (m, score, misses) => `Игра ${m}. Поймано: <b>${score}</b>. Промахов: <b>${misses} из 3</b>.`,
+        overStatus: (score, m, best) => `Игра окончена. Счёт <b>${score}</b>, рекорд в игре ${m}: <b>${best}</b>. Нажмите «Игра А» или «Игра Б».`,
+      },
+      en: {
+        startHint: 'Press <b>Game A</b>, the red button or the screen to start.',
+        playStatus: (m, score, misses) => `Game ${m}. Caught: <b>${score}</b>. Misses: <b>${misses} of 3</b>.`,
+        overStatus: (score, m, best) => `Game over. Score <b>${score}</b>, best in game ${m}: <b>${best}</b>. Press Game A or Game B.`,
+      },
+    };
+    return dict[lang][key] || key;
+  };
+  const m = S.mode === 'B' ? (lang === 'ru' ? 'Б' : 'B') : (lang === 'ru' ? 'А' : 'A');
+  if (S.phase === 'demo') statusEl.innerHTML = t('startHint');
+  else if (S.phase === 'play') statusEl.innerHTML = t('playStatus')(m, S.score, S.misses);
+  else statusEl.innerHTML = t('overStatus')(S.score, m, best[S.mode] || 0);
+}
 
   // ---------- input ----------
   function press(lane) {
