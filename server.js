@@ -74,6 +74,8 @@ route('POST', /^\/api\/telegram-auth$/, false, async (req, res) => {
   const { initData } = await readBody(req);
   const user = verifyInitData(initData);
   if (!user) return fail(res, 401, 'Неверная подпись Telegram');
+  const params = new URLSearchParams(initData);
+  const startParam = params.get('start_param') || '';
   const tgId = String(user.id);
   let p = Object.values(db.players).find(p => p.tgId === tgId);
   if (!p) {
@@ -82,6 +84,13 @@ route('POST', /^\/api\/telegram-auth$/, false, async (req, res) => {
     db.players[p.id] = p;
     byToken.set(p.token, p);
     save();
+  }
+    if (startParam) {
+    const g = db.groups[startParam.toUpperCase()];
+    if (g && !g.members.includes(p.id)) {
+      g.members.push(p.id);
+      save();
+    }
   }
   send(res, 200, { id: p.id, name: p.name, token: p.token, best: p.best });
 });
