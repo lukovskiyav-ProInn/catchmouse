@@ -145,12 +145,18 @@ route('GET', /^\/api\/groups\/(\w+)\/leaderboard$/, true, (req, res, m, u, me) =
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (req.method === 'OPTIONS') return send(res, 204, {});
-  if (req.method === 'GET' && u.pathname === '/') {
-    return fs.readFile(path.join(__dirname, 'public', 'index.html'), (e, d) => {
-      if (e) return fail(res, 404, 'not found');
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(d);
-    });
-  }
+  if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html')) {
+  return fs.readFile(path.join(__dirname, 'public', 'index.html'), (e, d) => {
+    if (e) return fail(res, 404, 'not found');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(d);
+  });
+}
+if (req.method === 'GET' && u.pathname === '/telegram-web-app.js') {
+  return fs.readFile(path.join(__dirname, 'public', 'telegram-web-app.js'), (e, d) => {
+    if (e) return fail(res, 404, 'not found');
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }); res.end(d);
+  });
+}
   const token = (req.headers.authorization || '').replace(/^Bearer /, '');
   const me = byToken.get(token) || null;
   for (const r of routes) {
