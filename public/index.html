@@ -30,6 +30,23 @@ window.KotI18n = (() => {
       err_game_not_found: 'Игра не найдена или уже завершена', err_bad_score: 'Некорректный счёт',
       err_score_mismatch: 'Счёт не сходится со временем игры', err_group_not_found: 'Группа с таким кодом не найдена',
       err_not_member: 'Вы не в этой группе', err_no_route: 'Нет такого метода', err_server_error: 'Ошибка сервера',
+      shopBtn: 'Магазин', shopTitle: 'Магазин', tabSkin: 'Кот', tabBasket: 'Корзинки', tabBooster: 'Бустеры',
+      shopNeedLogin: 'Введите имя в рейтинге, чтобы пользоваться магазином.', shopOffline: 'Магазин сейчас недоступен.',
+      get: 'Получить', buy: p => `Купить ⭐${p}`, equip: 'Надеть', equipped: 'Надето',
+      item_skin_tabby: 'Полосатый', item_skin_ginger: 'Рыжий', item_skin_black: 'Чёрный', item_skin_white: 'Белый',
+      item_basket_wicker: 'Плетёная', item_basket_metal: 'Металлическая', item_basket_gold: 'Золотая',
+      item_freeze: 'Заморозка', item_double: 'Двойной счёт', item_shield: 'Щит', item_continue: 'Продолжить игру',
+      itemDesc_skin: 'Расцветка кота', itemDesc_basket: 'Вид корзинки',
+      itemDesc_freeze: r => `Мыши двигаются медленнее ${r.freezeMs / 1000} секунд`,
+      itemDesc_double: r => `Очки за мышей удваиваются на ${r.doubleMs / 1000} секунд`,
+      itemDesc_shield: 'Один промах не засчитывается',
+      itemDesc_continue: 'Продолжить после третьего промаха (один раз за раунд)',
+      offerTitle: 'Игра окончена. Продолжить?', offerYes: p => p ? `Продолжить ⭐${p}` : 'Продолжить', offerNo: 'Закончить',
+      err_already_owned: 'Это уже у вас есть', err_unknown_item: 'Неизвестный предмет', err_not_owned: 'Сначала получите этот предмет',
+      err_payments_unavailable: 'Оплата Stars пока не подключена', err_only_telegram: 'Оплата Stars работает только внутри Telegram',
+      err_payment_failed: 'Не удалось создать счёт', err_payment_pending: 'Оплата ещё обрабатывается. Откройте магазин через минуту.',
+      err_no_credit: 'Нет доступных продолжений', err_already_continued: 'В одном раунде можно продолжить один раз',
+      err_bad_signature: 'Не удалось войти через Telegram', err_forbidden: 'Нет доступа',
     },
     en: {
       title: 'Cat Catcher', brand: 'CAT CATCHER', model: 'model CC-01 · LCD handheld game',
@@ -59,6 +76,23 @@ window.KotI18n = (() => {
       err_game_not_found: 'Game not found or already finished', err_bad_score: 'Invalid score',
       err_score_mismatch: 'The score does not match the game time', err_group_not_found: 'No group with this code',
       err_not_member: 'You are not in this group', err_no_route: 'Unknown method', err_server_error: 'Server error',
+      shopBtn: 'Shop', shopTitle: 'Shop', tabSkin: 'Cat', tabBasket: 'Baskets', tabBooster: 'Boosters',
+      shopNeedLogin: 'Join the leaderboard with a name to use the shop.', shopOffline: 'The shop is unavailable right now.',
+      get: 'Get', buy: p => `Buy ⭐${p}`, equip: 'Equip', equipped: 'Equipped',
+      item_skin_tabby: 'Tabby', item_skin_ginger: 'Ginger', item_skin_black: 'Black', item_skin_white: 'White',
+      item_basket_wicker: 'Wicker', item_basket_metal: 'Metal', item_basket_gold: 'Golden',
+      item_freeze: 'Freeze', item_double: 'Double score', item_shield: 'Shield', item_continue: 'Continue game',
+      itemDesc_skin: 'Cat coat color', itemDesc_basket: 'Basket style',
+      itemDesc_freeze: r => `Mice move slower for ${r.freezeMs / 1000} seconds`,
+      itemDesc_double: r => `Points for mice are doubled for ${r.doubleMs / 1000} seconds`,
+      itemDesc_shield: 'One miss is not counted',
+      itemDesc_continue: 'Keep playing after the third miss (once per round)',
+      offerTitle: 'Game over. Continue?', offerYes: p => p ? `Continue ⭐${p}` : 'Continue', offerNo: 'Finish',
+      err_already_owned: 'You already have this', err_unknown_item: 'Unknown item', err_not_owned: 'Get this item first',
+      err_payments_unavailable: 'Stars payments are not connected yet', err_only_telegram: 'Stars payments work only inside Telegram',
+      err_payment_failed: 'Could not create the invoice', err_payment_pending: 'Payment is still being processed. Reopen the shop in a minute.',
+      err_no_credit: 'No continues available', err_already_continued: 'You can continue once per round',
+      err_bad_signature: 'Telegram sign-in failed', err_forbidden: 'Access denied',
     },
   };
   let saved = null; try { saved = localStorage.getItem('kot-lang'); } catch (e) {}
@@ -258,7 +292,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
         <button class="key" id="k1" data-lane="1" aria-label="Левая нижняя полка" data-i18n-aria="k1">↙</button>
       </div>
       <div class="screen-wrap">
-        <div class="bezel"><div class="lcd"><canvas id="lcd" width="1600" height="1000" aria-label="Игровой экран" data-i18n-aria="lcdAria"></canvas><div class="glare"></div></div></div>
+        <div class="bezel"><div class="lcd"><canvas id="lcd" width="1600" height="1000" aria-label="Игровой экран" data-i18n-aria="lcdAria"></canvas><div class="glare"></div><div class="offer" id="offer" hidden><span data-i18n="offerTitle"></span><div><button id="offerYes"></button><button id="offerNo" data-i18n="offerNo"></button></div><small id="offerMsg"></small></div></div></div>
       </div>
       <div class="pad right">
         <button class="key" id="k2" data-lane="2" aria-label="Правая верхняя полка" data-i18n-aria="k2">↗</button>
@@ -273,10 +307,14 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
       </div>
       <div class="status" id="status" aria-live="polite">Демо. Нажмите <b>«Игра А»</b>, красную кнопку или экран, чтобы начать.</div>
     </div>
+    <div class="boostbar" id="boostBar" hidden>
+      <button class="bb" data-b="freeze"></button><button class="bb" data-b="double"></button><button class="bb" data-b="shield"></button>
+    </div>
   </div>
 
   <div style="display:flex;gap:10px">
   <button id="helpBtn" class="help-btn" data-i18n="helpBtn"></button>
+  <button id="shopBtn" class="help-btn" data-i18n="shopBtn"></button>
   <button id="langBtn" class="help-btn"></button>
 </div>
 <div class="modal" id="helpModal" hidden>
@@ -288,6 +326,17 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
       <div class="kbd-only"><h2 data-i18n="helpCtrlTitle"></h2><p data-i18n-html="helpKbd"></p></div>
       <div><h2 data-i18n="helpModesTitle"></h2><p data-i18n="helpModes"></p></div>
     </div>
+  </div>
+</div>
+<div class="modal" id="shopModal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="shopClose" data-i18n-aria="close">×</button>
+    <h2 data-i18n="shopTitle" style="margin:0 0 12px;font-family:var(--f-display);font-weight:400;font-size:15px;letter-spacing:.1em;text-transform:uppercase"></h2>
+    <div class="shop-tabs" id="shopTabs">
+      <button data-tab="skin" data-i18n="tabSkin"></button><button data-tab="basket" data-i18n="tabBasket"></button><button data-tab="booster" data-i18n="tabBooster"></button>
+    </div>
+    <div id="shopList"></div>
+    <div id="shopMsg"></div>
   </div>
 </div>
 <style>
@@ -310,6 +359,22 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
 .modal-box{position:relative;background:var(--desk);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:28px 24px 24px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto}
 .modal-close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;background:rgba(255,255,255,.1);color:var(--text);font:400 20px/1 var(--f-body)}
 .modal-close:hover{background:rgba(255,255,255,.2)}
+.boostbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bb{font:600 13px var(--f-body);color:var(--case-ink);background:rgba(58,36,16,.14);border:2px solid rgba(58,36,16,.35);border-radius:999px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+.bb[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn-lo)}
+.bb:disabled{opacity:.5;cursor:default}
+.offer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center;background:rgba(182,193,159,.9);color:var(--case-ink);font:600 clamp(13px,2.6vw,20px) var(--f-body)}
+.offer div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.offer button,.shopbtn,.shop-tabs button{font:500 13px var(--f-body);color:var(--case-ink);background:var(--case);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
+.offer button+button,.shop-tabs button{background:transparent;color:inherit;border:1px solid currentColor}
+.shop-tabs{display:flex;gap:6px;margin:0 0 10px;color:var(--text)}
+.shop-tabs button[aria-pressed=true]{background:var(--focus);color:var(--case-ink);border-color:var(--focus)}
+.shop-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.shop-row small{display:block;color:var(--text-dim);font-size:12px}
+.shopbtn:disabled{opacity:.5;cursor:default}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--text)}
+#shopMsg,#offerMsg{font-size:13px;min-height:1em;color:var(--text-dim)}
+#offerMsg{color:var(--case-ink)}
 </style>
 <section class="board" id="board">
   <h2 data-i18n="boardTitle"></h2>
@@ -383,6 +448,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     }
     if (store.get('kot-token')) { try { me = await api('/me'); } catch { me = null; } }
     groups = me ? me.groups : [];
+    applyMe(); loadShop();
     renderWho(); renderScope(); refresh();
   }
   const setMode = m => { mode = m; $('mA').setAttribute('aria-pressed', m === 'A'); $('mB').setAttribute('aria-pressed', m === 'B'); refresh(); };
@@ -399,8 +465,98 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     const url = `https://t.me/Catchmousebot?startapp=${scope}`;
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t('inviteText'))}`);
   };
+  // ---------- магазин, бустеры, продолжение ----------
+  const ICON = { freeze: '❄', double: '×2', shield: '🛡' };
+  const SW = { skin_tabby: '#1b2119', skin_ginger: '#c4651a', skin_black: '#080a07', skin_white: '#f4f6ec', basket_wicker: '#8a6a3c', basket_metal: '#5b7a90', basket_gold: '#d9a400' };
+  let shop = null, tab = 'skin', busy = false, continued = false;
+  const armed = new Set(), G = () => window.KotGame, sleep = ms => new Promise(r => setTimeout(r, ms));
+  const priceOf = id => ((shop && shop.items.find(i => i.id === id)) || {}).price || 0;
+  const shopMsg = x => { $('shopMsg').textContent = x || ''; }, offerMsg = x => { $('offerMsg').textContent = x || ''; };
+  const fail = code => Object.assign(new Error(code), { code });
+  function applyMe() { if (me && G()) G().setLook(me.equip.skin, me.equip.basket); }
+  async function loadShop() { try { shop = await api('/shop'); if (G()) G().rules = shop.rules; } catch { shop = null; } renderShop(); renderBoost(); }
+  async function refreshMe() { me = await api('/me'); applyMe(); renderShop(); renderBoost(); }
+  async function buy(id) {
+    const it = shop.items.find(i => i.id === id), before = (me.inv && me.inv[id]) || 0;
+    const r = await api('/shop/buy', 'POST', { item: id, title: t('item_' + id), description: t(it.type === 'booster' ? 'itemDesc_' + id : 'itemDesc_' + it.type, shop.rules) });
+    if (r.granted) { await refreshMe(); return true; }          // цена 0: выдано сразу
+    const tg = window.Telegram?.WebApp;
+    if (!tg || !tg.initData || !tg.openInvoice) throw fail('only_telegram');
+    const status = await new Promise(res => tg.openInvoice(r.invoice, res));
+    if (status !== 'paid') return false;
+    for (let i = 0; i < 12; i++) {                               // ждём, пока вебхук зачислит покупку
+      await refreshMe();
+      if (it.type === 'booster' ? (me.inv[id] || 0) > before : me.owned[id]) return true;
+      await sleep(800);
+    }
+    throw fail('payment_pending');
+  }
+  async function act(fn) { if (busy) return; busy = true; shopMsg(''); try { await fn(); } catch (e) { shopMsg(errText(e)); } finally { busy = false; renderShop(); renderBoost(); } }
+  function renderShop() {
+    const box = $('shopList'); box.textContent = '';
+    document.querySelectorAll('#shopTabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === tab)));
+    if (!shop || !me) { box.textContent = t(me ? 'shopOffline' : 'shopNeedLogin'); return; }
+    for (const it of shop.items.filter(i => i.type === tab)) {
+      const boost = it.type === 'booster', row = document.createElement('div'); row.className = 'shop-row';
+      const sw = document.createElement('span'); sw.className = 'sw'; if (SW[it.id]) sw.style.background = SW[it.id]; else sw.textContent = ICON[it.id] || '▶';
+      const info = document.createElement('div'), nm = document.createElement('b'), ds = document.createElement('small');
+      nm.textContent = t('item_' + it.id) + (boost ? ` ×${(me.inv && me.inv[it.id]) || 0}` : '');
+      ds.textContent = t(boost ? 'itemDesc_' + it.id : 'itemDesc_' + it.type, shop.rules); info.append(nm, ds);
+      const btn = document.createElement('button'); btn.className = 'shopbtn';
+      const own = !boost && me.owned[it.id], cur = !boost && me.equip[it.type] === it.id.slice(it.type.length + 1);
+      if (cur) { btn.textContent = t('equipped'); btn.disabled = true; }
+      else if (own) { btn.textContent = t('equip'); btn.onclick = () => act(async () => { me = await api('/shop/equip', 'POST', { item: it.id }); applyMe(); }); }
+      else { btn.textContent = it.price ? t('buy', it.price) : t('get'); btn.onclick = () => act(() => buy(it.id)); }
+      row.append(sw, info, btn); box.append(row);
+    }
+  }
+  function renderBoost() {
+    const bar = $('boostBar'); bar.hidden = !me; if (!me) return;
+    const st = G() ? G().state() : { phase: 'demo' }, inRound = st.phase === 'play' || st.phase === 'offer';
+    bar.querySelectorAll('.bb').forEach(x => {
+      const k = x.dataset.b; let txt = `${ICON[k]} ${(me.inv && me.inv[k]) || 0}`, on = armed.has(k), dis = false;
+      if (inRound) {
+        on = false; txt = ICON[k]; dis = true;
+        if (k === 'shield') on = st.shield;
+        else if (st[k] === 'ready') { txt += ' ▶'; dis = st.phase !== 'play'; }
+        else if (st[k] === 'on') { on = true; txt += ' ' + Math.ceil(st[k + 'Left'] / 1000); }
+      }
+      x.textContent = txt; x.disabled = dis; x.setAttribute('aria-pressed', String(on)); x.title = t('item_' + k);
+    });
+  }
+  setInterval(renderBoost, 250);
+  $('boostBar').addEventListener('click', e => {
+    const x = e.target.closest('.bb'); if (!x || !me || !G()) return; const k = x.dataset.b, st = G().state();
+    if (st.phase === 'play' || st.phase === 'offer') { G().activate(k); renderBoost(); return; }
+    if (!(me.inv[k] > 0)) { tab = 'booster'; $('shopModal').hidden = false; shopMsg(''); renderShop(); return; }   // нет в запасе: открываем магазин
+    if (armed.has(k)) armed.delete(k); else armed.add(k);
+    renderBoost();
+  });
+  function showOffer() { offerMsg(''); $('offerYes').textContent = t('offerYes', priceOf('continue')); $('offer').hidden = false; }
+  const hideOffer = () => { $('offer').hidden = true; };
+  $('offerYes').onclick = async () => {
+    if (busy) return; busy = true; offerMsg('');
+    try {
+      if (!(me.inv.continue > 0) && !(await buy('continue'))) return;
+      const r = await api(`/games/${gameId}/continue`, 'POST'); me.inv = r.inv; continued = true; hideOffer(); G().resume(r.misses);
+    } catch (e) { offerMsg(errText(e)); } finally { busy = false; renderBoost(); }
+  };
+  $('offerNo').onclick = () => { hideOffer(); G().end(); };
+  $('shopBtn').onclick = () => { $('shopModal').hidden = false; shopMsg(''); renderShop(); };
+  $('shopClose').onclick = () => { $('shopModal').hidden = true; };
+  $('shopModal').addEventListener('click', e => { if (e.target === $('shopModal')) $('shopModal').hidden = true; });
+  $('shopTabs').addEventListener('click', e => { const x = e.target.closest('button'); if (x) { tab = x.dataset.tab; renderShop(); } });
+  I.on(() => { renderShop(); renderBoost(); if (!$('offer').hidden) showOffer(); });
+
   window.KotApi = {
-    onStart(m) { gameId = null; if (me) api('/games', 'POST', { mode: m }).then(r => { gameId = r.gameId; }).catch(() => {}); },
+    onStart(m) {
+      gameId = null; continued = false; hideOffer();
+      if (!me) return;
+      const want = [...armed]; armed.clear(); renderBoost();
+      api('/games', 'POST', { mode: m, boosters: want }).then(r => { gameId = r.gameId; me.inv = r.inv; G().setBoost(r.boosters); renderBoost(); }).catch(() => {});
+    },
+    canContinue() { return !!(me && gameId && !continued && shop); },
+    offerContinue() { showOffer(); },
     onFinish(m, score) {
       const g = gameId; gameId = null; if (!g) return;
       api(`/games/${g}/finish`, 'POST', { score }).then(r => { setMode(m); msg(r.newBest ? t('newRecord', score) : t('scoreSaved', score)); }).catch(e => msg(errText(e)));
@@ -461,6 +617,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     try { fn(g); } catch (e) { console.error('sprite', key, e); }
     if (!sprites.has(key)) order.push(key);
     sprites.set(key, { c, x: bx, y, w, h });
+    return sprites.get(key);
   }
   function hole(g, fn) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.strokeStyle = '#000'; fn(); g.restore(); }
   const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); };
@@ -489,18 +646,20 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     else { line(g, [-8, -4, -14, 2], 3.2); line(g, [-2, -3, -2, 3], 3.2); line(g, [7, -3, 13, 2], 3.2); }
   }
 
-  function basket(g, bx, by) {
+  function basket(g, bx, by, kind = 'wicker') {
     g.beginPath(); g.moveTo(bx - 34, by - 14); g.lineTo(bx + 34, by - 14); g.lineTo(bx + 24, by + 22); g.lineTo(bx - 24, by + 22); g.closePath(); g.fill();
     g.beginPath(); g.roundRect(bx - 39, by - 21, 78, 9, 4); g.fill();
     hole(g, () => {
       line(g, [bx - 36, by - 11.5, bx + 36, by - 11.5], 1.6);
       line(g, [bx - 30, by - 2, bx + 30, by - 2], 2);
       line(g, [bx - 27, by + 9, bx + 27, by + 9], 2);
-      for (let i = -2; i <= 2; i++) line(g, [bx + i * 12, by - 8, bx + i * 9.5, by + 18], 1.8);
+      if (kind === 'metal') { for (let r = 0; r < 3; r++) for (let c2 = -3; c2 <= 3; c2++) circ(g, bx + c2 * 8 + (r % 2) * 4, by - 6 + r * 11, 1.9); }
+      else if (kind === 'gold') { for (let i = -3; i <= 3; i++) { line(g, [bx + i * 10 - 14, by - 10, bx + i * 10 + 14, by + 20], 1.5); line(g, [bx + i * 10 + 14, by - 10, bx + i * 10 - 14, by + 20], 1.5); } }
+      else for (let i = -2; i <= 2; i++) line(g, [bx + i * 12, by - 8, bx + i * 9.5, by + 18], 1.8);
     });
   }
 
-  function cat(g, lv) {
+  function cat(g, lv, stripes = true) {
     const top = lv === 0;
     const [bx, by] = BK[lv];
     const hx = top ? 414 : 404, hy = top ? 296 : 302;
@@ -516,7 +675,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     hole(g, () => {
       tri(g, [hx - 35, hy - 18], [hx - 32, hy - 51], [hx - 14, hy - 34]);
       tri(g, [hx + 35, hy - 18], [hx + 32, hy - 51], [hx + 14, hy - 34]);
-      for (const dx of [-11, 0, 11]) line(g, [hx + dx, hy - 38, hx + dx * 0.6, hy - 25], 3.5);
+      if (stripes) for (const dx of [-11, 0, 11]) line(g, [hx + dx, hy - 38, hx + dx * 0.6, hy - 25], 3.5);
       ell(g, hx - 16, hy - 3, 10, 12); ell(g, hx + 16, hy - 3, 10, 12);
     });
     const px = -3.5, py = top ? -4 : 4;
@@ -531,22 +690,27 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     });
     line(g, [hx - 47, hy + 7, hx - 72, hy + 2], 2.2); line(g, [hx - 47, hy + 17, hx - 70, hy + 23], 2.2);
     line(g, [hx + 47, hy + 7, hx + 72, hy + 2], 2.2); line(g, [hx + 47, hy + 17, hx + 70, hy + 23], 2.2);
-    basket(g, bx, by);
-    const arms = top
-      ? [[372, 370, bx + 30, by - 8], [392, 392, bx + 10, by + 22]]
-      : [[370, 388, bx + 32, by - 6], [390, 406, bx + 12, by + 22]];
-    for (const [x1, y1, x2, y2] of arms) {
+    for (const [x1, y1, x2, y2] of armsOf(lv)) {
       hole(g, () => { line(g, [x1, y1, x2, y2], 22); circ(g, x2, y2, 13.5); });
       line(g, [x1, y1, x2, y2], 15); circ(g, x2, y2, 10.5);
     }
   }
 
-  function tail(g, f) {
+  const armsOf = lv => {
+    const [bx, by] = BK[lv];
+    return lv === 0 ? [[372, 370, bx + 30, by - 8], [392, 392, bx + 10, by + 22]] : [[370, 388, bx + 32, by - 6], [390, 406, bx + 12, by + 22]];
+  };
+  function basketSpr(g, lv, kind) {
+    const [bx, by] = BK[lv]; basket(g, bx, by, kind);
+    for (const [x1, y1, x2, y2] of armsOf(lv)) hole(g, () => { line(g, [x1, y1, x2, y2], 22); circ(g, x2, y2, 13.5); });
+  }
+
+  function tail(g, f, stripes = true) {
     g.lineWidth = 13; g.beginPath(); g.moveTo(446, 452);
     if (f === 0) g.bezierCurveTo(500, 452, 522, 402, 502, 362), g.quadraticCurveTo(494, 344, 478, 350);
     else g.bezierCurveTo(506, 458, 540, 414, 526, 370), g.quadraticCurveTo(520, 350, 503, 352);
     g.stroke();
-    hole(g, () => {
+    if (stripes) hole(g, () => {
       g.setLineDash([4, 11]); g.lineDashOffset = -10; g.lineWidth = 15; g.lineCap = 'butt';
       g.beginPath(); g.moveTo(446, 452);
       if (f === 0) g.bezierCurveTo(500, 452, 522, 402, 502, 362), g.quadraticCurveTo(494, 344, 478, 350);
@@ -624,6 +788,25 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     g.fillText(KotI18n.t('lcdMisses'), 492, 26);
   }
 
+  // скины и корзинки: рисуем в одном цвете и перекрашиваем готовый спрайт
+  const SKINS = { tabby: { fill: INK, stripes: true }, ginger: { fill: '#9a4f12', stripes: true }, black: { fill: '#070906', stripes: false }, white: { fill: '#f6f8ee', line: INK, stripes: true } };
+  const BASKETS = { wicker: { fill: INK }, metal: { fill: '#3b5468' }, gold: { fill: '#a87800' } };
+  let LOOK = { skin: 'tabby', basket: 'wicker' };
+  function tint(sp, st) {
+    if (!sp || (st.fill === INK && !st.line)) return;
+    const mk = col => { const k = document.createElement('canvas'); k.width = sp.c.width; k.height = sp.c.height; const q = k.getContext('2d'); q.drawImage(sp.c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, k.width, k.height); return k; };
+    const out = document.createElement('canvas'); out.width = sp.c.width; out.height = sp.c.height; const o = out.getContext('2d');
+    if (st.line) { const ln = mk(st.line), d = 1.6 * SR; for (let a = 0; a < 8; a++) o.drawImage(ln, Math.cos(a * Math.PI / 4) * d, Math.sin(a * Math.PI / 4) * d); }
+    o.drawImage(mk(st.fill), 0, 0); sp.c = out;
+  }
+  function buildCat(sd, m) {
+    const sk = SKINS[LOOK.skin] || SKINS.tabby, bk = BASKETS[LOOK.basket] || BASKETS.wicker;
+    for (const f of [0, 1]) tint(spr(`t${sd}${f}`, 430, 330, 120, 140, m, g => tail(g, f, sk.stripes)), sk);
+    for (const lv of [0, 1]) {
+      tint(spr(`k${sd}${lv}`, 220, 150, 290, 350, m, g => basketSpr(g, lv, LOOK.basket)), bk);   // корзинка рисуется раньше кота
+      tint(spr(`c${sd}${lv}`, 220, 150, 290, 350, m, g => cat(g, lv, sk.stripes)), sk);
+    }
+  }
   function labelSprites() {
     for (const [key, y, txt] of [['gA', 20, KotI18n.t('lcdA')], ['gB', 44, KotI18n.t('lcdB')]])
       spr(key, 200, y, 110, 22, false, g => { g.font = '15px "Russo One", sans-serif'; g.textBaseline = 'top'; g.fillText(txt, 214, y + 2); });
@@ -634,8 +817,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     const sides = ['L', 'R'];
     sides.forEach((sd, si) => {
       const m = si === 1;
-      for (const f of [0, 1]) spr(`t${sd}${f}`, 430, 330, 120, 140, m, g => tail(g, f));
-      for (const lv of [0, 1]) spr(`c${sd}${lv}`, 220, 150, 290, 350, m, g => cat(g, lv));
+      buildCat(sd, m);
       for (const lv of [0, 1]) {
         const [bx, by] = BK[lv];
         spr(`e${sd}${lv}`, bx - 40, by - 60, 100, 60, m, g => {
@@ -691,13 +873,13 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
       const m = S.mice.splice(idx, 1)[0];
       const sd = m.lane >> 1, lv = m.lane & 1;
       if (m.lane === laneOf(S.side, S.level)) {
-        S.score = (S.score + 1) % 10000;
+        const before = S.score; S.score = (S.score + (now < S.doubleUntil ? 2 : 1)) % 10000;
         S.flash = { side: sd, level: lv, t: now };
         beep(1320, 0.05, 0.05); beep(1760, 0.06, 0.04, 'square', 0.05);
-        if (S.phase === 'play' && (S.score === 200 || S.score === 500) && S.misses > 0) { S.misses = 0; jingle([880, 1100, 1320, 1760]); }
+        if (S.phase === 'play' && ((before < 200 && S.score >= 200) || (before < 500 && S.score >= 500)) && S.misses > 0) { S.misses = 0; jingle([880, 1100, 1320, 1760]); }
         if (S.phase === 'demo' && S.score > 300) S.score = 0;
       } else {
-        S.misses++;
+        if (S.boost && S.boost.shield) S.boost.shield = false; else S.misses++;   // щит гасит один промах
         S.miss = { side: sd, level: lv, t: now, frame: 0 };
         if (S.phase === 'play') buzz([60, 40, 60]);
         jingle([520, 440, 370, 310], 0.09);
@@ -718,7 +900,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
 
   function start(mode) {
     ensureAudio();
-    Object.assign(S, { phase: 'play', mode, score: 0, misses: 0, mice: [], since: 9, miss: null, flash: null, side: 0, level: 0 });
+    Object.assign(S, { phase: 'play', mode, score: 0, misses: 0, mice: [], since: 9, miss: null, flash: null, side: 0, level: 0, boost: {}, freezeUntil: 0, doubleUntil: 0 });
     S.lastTick = performance.now() + 500;
     keepAwake();
     window.KotApi && KotApi.onStart(mode);
@@ -727,6 +909,11 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
   }
 
   function gameOver(now) {
+    // игрок вошёл в рейтинг: предлагаем продолжить, результат отправим позже
+    if (window.KotApi && KotApi.canContinue && KotApi.canContinue()) { S.phase = 'offer'; jingle([520, 440, 370], 0.1); KotApi.offerContinue(); updateStatus(); return; }
+    finish(now);
+  }
+  function finish(now) {
     S.phase = 'over'; S.overAt = now;
     window.KotApi && KotApi.onFinish(S.mode, S.score);
     if (S.score > (best[S.mode] || 0)) { best[S.mode] = S.score; try { localStorage.setItem('kot-best', JSON.stringify(best)); } catch (e) {} }
@@ -743,6 +930,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
 
   // ---------- input ----------
   function press(lane) {
+    if (S.phase === 'offer') return;
     if (S.phase !== 'play') { start(S.phase === 'over' ? S.mode : 'A'); }
     buzz(8);
     S.side = lane >> 1; S.level = lane & 1;
@@ -809,7 +997,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
     const L = new Set();
     const sd = 'LR'[S.side];
     const blinkOver = S.phase === 'over' && Math.floor((now - S.overAt) / 400) % 2 === 0;
-    if (!(S.phase === 'over' && !blinkOver)) { L.add(`c${sd}${S.level}`); }
+    if (!(S.phase === 'over' && !blinkOver)) { L.add(`c${sd}${S.level}`); L.add(`k${sd}${S.level}`); }
     L.add(`t${sd}${Math.floor(now / 650) % 2}`);
     for (const m of S.mice) L.add(`m${'LR'[m.lane >> 1]}${m.lane & 1}${m.step}`);
     if (S.flash) {
@@ -852,7 +1040,7 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
         const f = Math.floor((now - S.miss.t) / 220);
         if (f >= 6) { S.miss = null; S.lastTick = now; if (S.misses >= 3) gameOver(now); }
         else S.miss.frame = f;
-      } else if (now - S.lastTick >= params().tick) { S.lastTick = now; tick(now); }
+      } else if (now - S.lastTick >= params().tick * (now < S.freezeUntil ? 1.7 : 1)) { S.lastTick = now; tick(now); }
     }
     const L = litSet(now);
     ctx.drawImage(bg, 0, 0, W, H);
@@ -873,6 +1061,22 @@ kbd { font: 500 12px/1 var(--f-body); padding: 2px 6px; border-radius: 4px; back
   let booted = false;
   KotI18n.on(() => { if (booted) { buildPrint(); labelSprites(); } updateStatus(); });
   updateStatus();
+  // управление игрой снаружи: магазин, бустеры, продолжение
+  window.KotGame = {
+    rules: { freezeMs: 10000, doubleMs: 20000 },
+    setLook(skin, basket) { if (LOOK.skin === skin && LOOK.basket === basket) return; LOOK = { skin, basket }; if (booted) { buildCat('L', false); buildCat('R', true); } },
+    setBoost(list) { S.boost = { freeze: list.includes('freeze') ? 'ready' : null, double: list.includes('double') ? 'ready' : null, shield: list.includes('shield') }; },
+    activate(b) {
+      if (S.phase !== 'play' || !S.boost || S.boost[b] !== 'ready' || b === 'shield') return false;
+      S.boost[b] = 'on'; S[b + 'Until'] = performance.now() + this.rules[b + 'Ms']; beep(990, 0.06, 0.05); return true;
+    },
+    resume(misses) { S.misses = misses; S.miss = null; S.mice = []; S.since = 9; S.phase = 'play'; S.lastTick = performance.now() + 600; jingle([660, 880, 990], 0.07); updateStatus(); },
+    end() { finish(performance.now()); },
+    state() {
+      const n = performance.now(), B = S.boost || {}, one = b => (B[b] === 'on' && n >= S[b + 'Until'] ? 'used' : B[b]);
+      return { phase: S.phase, freeze: one('freeze'), double: one('double'), shield: !!B.shield, freezeLeft: Math.max(0, (S.freezeUntil || 0) - n), doubleLeft: Math.max(0, (S.doubleUntil || 0) - n) };
+    },
+  };
   function boot() {
     if (booted) return; booted = true;
     try { build(); } catch (e) { console.error('build failed', e); }
