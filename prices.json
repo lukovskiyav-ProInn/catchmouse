@@ -1,0 +1,7 @@
+{
+  "_comment": "Цена в Telegram Stars. 0 = бесплатно (выдаётся сразу). Файл читается при каждом запросе, перезапускать сервер не нужно. Можно переопределить через переменную PRICES, например PRICES={\"skin_gold\":0}",
+  "skin_ginger": 0, "skin_black": 0, "skin_white": 0,
+  "basket_metal": 0, "basket_gold": 0,
+  "freeze": 0, "double": 0, "shield": 0,
+  "continue": 0
+}
